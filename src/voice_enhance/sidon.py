@@ -64,6 +64,27 @@ def _load():
     return pre, fe, dec
 
 
+@lru_cache(maxsize=1)
+def _features_on(dev):
+    """The feature model on `dev`. Its file was traced and frozen on the CPU: the weights
+    are graph constants (which .to() doesn't move) and the relative-position arange has
+    device="cpu" written in, so both are rewritten in a fresh copy. The 0-dim float64
+    scalars stay on the CPU: Metal has no float64, and torch mixes 0-dim CPU tensors in."""
+    import torch
+    from huggingface_hub import hf_hub_download
+    if dev.type == "cpu":
+        return _load()[1]
+    m = torch.jit.load(hf_hub_download(REPO, "feature_extractor_cpu.pt"), map_location="cpu").eval()
+    for node in m.forward.graph.findAllNodes("prim::Constant"):
+        if not node.hasAttribute("value"):
+            continue
+        if node.kindOf("value") == "t" and node.t("value").dim() > 0:
+            node.t_("value", node.t("value").to(dev))
+        elif node.kindOf("value") == "s" and str(node.output().type()) == "Device" and node.s("value") == "cpu":
+            node.s_("value", dev.type)
+    return m
+
+
 _last: dict = {}  # one-entry cache: changing only the output level in the app doesn't re-run the model
 
 
@@ -187,7 +208,7 @@ def _synthesise(audio: np.ndarray) -> np.ndarray:
     peak = float(np.abs(audio).max())
     if peak == 0:
         return audio.copy()
-    pre, fe, dec = _load()
+    pre, _, dec = _load()
     x = torch.from_numpy(np.ascontiguousarray(audio, dtype=np.float32)).view(1, -1)
     x = AF.highpass_biquad(x, SR, 50)
     x = AF.resample(x, SR, 16_000).view(-1)
@@ -196,31 +217,37 @@ def _synthesise(audio: np.ndarray) -> np.ndarray:
     frames = x.numel() // HOP
 
     def features(dev):
-        model = fe.to(dev)
+        model = _features_on(dev)
 
         def piece(a, b, done):
-            feats = pre(torch.nn.functional.pad(x[a * HOP: b * HOP], (160, 160)).numpy(), sampling_rate=16_000,
-                        return_tensors="pt")["input_features"]
+            # NumPy out, not "pt": transformers 5 disables its torch support below torch 2.6,
+            # and DeepFilterNet keeps torch at 2.5.1
+            feats = torch.from_numpy(pre(torch.nn.functional.pad(x[a * HOP: b * HOP], (160, 160)).numpy(),
+                                         sampling_rate=16_000, return_tensors="np")["input_features"])
             f = model(feats.to(dev))["last_hidden_state"][0].cpu().numpy()[: b - a]
             progress.fraction(0.9 * done)
             return np.pad(f, ((0, b - a - len(f)), (0, 0)), mode="edge")
 
         return stitch(frames, CHUNK_S * FPS, CONTEXT_S * FPS, int(FEATURE_FADE_S * FPS), piece)
 
-    def decode(dev):
-        model = dec.to(dev)
+    def decode():
+        # Stays on the CPU: Metal's conv1d fails past ~65,536 output samples (1.4 s here),
+        # and in windows that short the GPU was no faster than the CPU.
+        model = dec
 
         def piece(a, b, done):
             f = torch.from_numpy(np.ascontiguousarray(feats[a // UP: b // UP].T[None]))
             progress.fraction(0.9 + 0.1 * done)
-            z = model(f.to(dev)).view(-1).cpu().numpy()  # 26 samples short of b - a, the same for every window
+            z = model(f).view(-1).numpy()  # 26 samples short of b - a, the same for every window
             return np.pad(z, (0, max(0, b - a - z.size)))[: b - a]
 
         return stitch(frames * UP, DECODE_S * SR, DECODE_PAD_S * SR, int(DECODE_FADE_S * SR), piece, align=UP)
 
-    with torch.inference_mode():
+    # optimized_execution(False): TorchScript's profiling executor otherwise spends its
+    # first two calls profiling (~15 s each on the GPU), and is no faster after them
+    with torch.inference_mode(), torch.jit.optimized_execution(False):
         feats = accel.attempt("Studio mic features", features)
-        y = accel.attempt("Studio mic vocoder", decode)
+        y = decode()
     y = np.pad(y, (0, max(0, audio.size - y.size)))[: audio.size].astype(np.float32)
     # its output sits on a small DC offset, which in gated silence is a near-constant signal
     from scipy.signal import butter, sosfiltfilt

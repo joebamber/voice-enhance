@@ -249,16 +249,16 @@ def parser() -> argparse.ArgumentParser:
                     help="keep speech that's this far above the room noise from the original, so the AI can't duck "
                          "it; try 22 if loud syllables dip in level (default 0 = off: the original's noise stays out "
                          "of the speech)")
-    ap.add_argument("--gate", type=float, default=0.0, metavar="dB",
+    ap.add_argument("--gate", type=float, default=30.0, metavar="dB",
                     help="silence anything this far below the main speaker, e.g. faint voices in the background "
-                         "that the AI keeps because they're speech, e.g. 30 (default 0 = off; higher keeps quieter sounds)")
+                         "that the AI keeps because they're speech, (default 30; 0 = off; higher keeps quieter sounds)")
     ap.add_argument("--dehiss", type=float, default=0.0, metavar="dB",
                     help="turn the steady treble hiss down by up to this much while someone's speaking, where "
                          "DeepFilterNet lets it through, e.g. 12 (default 0 = off). Only above ~5 kHz; S's and T's "
                          "are louder than the hiss and pass")
-    ap.add_argument("--max-reduction", type=float, default=None, metavar="dB",
+    ap.add_argument("--max-reduction", type=float, default=12.0, metavar="dB",
                     help="deepfilter: cap how far any sound is pushed down (e.g. 12). Leaves a little natural "
-                         "room tone instead of dead silence, which avoids watery/warbly artefacts")
+                         "room tone instead of dead silence, which avoids watery/warbly artefacts (default 12; 0 = no cap)")
     ap.add_argument("--studio", action="store_const", const="sidon", default="sidon",
                     help="experimental: finish by re-synthesising the voice with Sidon, so it sounds like a close, high-quality "
                          "podcast mic. Runs after everything else but the finishing steps; replaces the "
@@ -266,9 +266,9 @@ def parser() -> argparse.ArgumentParser:
                          "noise removal (default on)")
     ap.add_argument("--no-studio", dest="studio", action="store_const", const=None,
                     help="skip the Studio mic re-synthesis: keep the recording's own (cleaned) voice")
-    ap.add_argument("--follow-pitch", type=float, default=1.0, metavar="0-1",
+    ap.add_argument("--follow-pitch", type=float, default=0.0, metavar="0-1",
                     help="--studio: move Sidon's pitch back onto the recording's own, so glides don't snap into steps "
-                         "(the auto-tune sound); below 1 goes part of the way (default 1; 0 = off)")
+                         "(the auto-tune sound); below 1 goes part of the way, e.g. 1 (default 0 = off)")
     ap.add_argument("--lift-quiet", type=float, default=0.0, metavar="dB",
                     help="--studio: raise quiet words by up to this much before Sidon, which stumbles and sounds more "
                          "robotic on them, and lower them back after it, e.g. 12 (default 0 = off)")
@@ -284,16 +284,16 @@ def parser() -> argparse.ArgumentParser:
                     help="--stupase: below this StuPASE makes the voice, above it the recording supplies it, since "
                          "StuPASE blurs sibilants (an 's' comes out like an 'f'). 0 = all StuPASE, with the rebuild "
                          "regenerating everything above 8 kHz (default 5000)")
-    ap.add_argument("--level-speech", type=float, default=10.0, metavar="dB",
+    ap.add_argument("--level-speech", type=float, default=0.0, metavar="dB",
                     help="even out the speaking level, riding quieter speech up by up to this much and louder "
-                         "speech down by up to 8 dB, towards its median; pauses aren't raised (default 10; 0 = off)")
-    ap.add_argument("--presence", type=float, default=3.5, metavar="dB",
-                    help="boost the presence band around 2.8 kHz by this much (default 3.5; 0 = off)")
-    ap.add_argument("--low-shelf", type=float, default=3.0, metavar="dB",
-                    help="turn everything below 120 Hz down by this much (default 3; 0 = off)")
-    ap.add_argument("--top-cut", type=float, default=12000.0, metavar="HZ",
+                         "speech down by up to 8 dB, towards its median; pauses aren't raised, e.g. 10 (default 0 = off)")
+    ap.add_argument("--presence", type=float, default=0.0, metavar="dB",
+                    help="boost the presence band around 2.8 kHz by this much, e.g. 3.5 (default 0 = off)")
+    ap.add_argument("--low-shelf", type=float, default=0.0, metavar="dB",
+                    help="turn everything below 120 Hz down by this much, e.g. 3 (default 0 = off)")
+    ap.add_argument("--top-cut", type=float, default=0.0, metavar="HZ",
                     help="remove everything above this frequency with a steep filter, like Voice ReGen's 12 kHz "
-                         "edge; Sidon's invented top end sits up there (default 12000; 0 = off)")
+                         "edge; Sidon's invented top end sits up there, e.g. 12000 (default 0 = off)")
     ap.add_argument("--declip", action="store_true",
                     help="repair clipped (flat-topped) peaks before cleanup (default off)")
     ap.add_argument("--no-declip", dest="declip", action="store_false", help=argparse.SUPPRESS)  # the old default
@@ -340,7 +340,7 @@ def configure(args) -> None:
         raise SystemExit("--blend, --laughter-guard, --ai-dereverb and --follow-pitch must be between 0 and 1, "
                          "and --lift-quiet, --level-speech, --presence, --low-shelf and --top-cut can't be negative")
     from . import backends as _b
-    _b.DF_SETTINGS["max_reduction_db"] = args.max_reduction
+    _b.DF_SETTINGS["max_reduction_db"] = args.max_reduction or None  # 0 = no cap
     from . import aidereverb, sidon, stupase
     if args.ai_dereverb > 0 and not aidereverb.available():
         raise SystemExit("--ai-dereverb needs the beartype, rotary-embedding-torch and einops packages. Reinstall with:\n"
