@@ -49,16 +49,23 @@ DEFAULTS = {k: v for k, v in vars(cli.parser().parse_args([])).items()
             if k in FLAGS or k in OFF_SWITCHES or k in ON_SWITCHES or k == "studio"}
 
 
-def to_argv(settings: dict) -> list[str]:
+# What saved file names are measured against: the defaults before 0.10's changed, kept
+# fixed so a name always says the same thing, whatever the defaults are now.
+NAME_BASELINE = {**DEFAULTS, "gate": 0.0, "max_reduction": None, "follow_pitch": 1.0, "level_speech": 10.0,
+                 "presence": 3.5, "low_shelf": 3.0, "top_cut": 12000.0, "studio": "sidon"}
+
+
+def to_argv(settings: dict, base: dict = DEFAULTS) -> list[str]:
+    """The flags for the settings that differ from `base` (the CLI defaults: the command line)."""
     argv: list[str] = []
     for key, flag in FLAGS.items():
         v = settings.get(key, DEFAULTS[key])
-        if v is not None and v != DEFAULTS[key] and (key not in ONLY_WITH or settings.get("studio", DEFAULTS["studio"]) in ONLY_WITH[key]):
+        if v is not None and v != base[key] and (key not in ONLY_WITH or settings.get("studio", DEFAULTS["studio"]) in ONLY_WITH[key]):
             argv += [flag, f"{v:g}" if isinstance(v, float) else str(v)]
     argv += [f for k, f in OFF_SWITCHES.items() if not settings.get(k, True)]
     argv += [f for k, f in ON_SWITCHES.items() if settings.get(k, False)]
     studio = settings.get("studio", DEFAULTS["studio"])
-    if studio != DEFAULTS["studio"]:
+    if studio != base["studio"]:
         argv.append(STUDIO.get(studio, "--no-studio"))
     return argv
 
@@ -77,8 +84,8 @@ def sample_of(settings: dict) -> tuple[float, float] | None:
 
 
 def settings_label(settings: dict) -> str:
-    """The settings that differ from the defaults, e.g. "noise-none xover4000 stupase", for file names."""
-    argv = to_argv(settings)
+    """The settings that differ from NAME_BASELINE, e.g. "maxred12 gate30 no-studio", for file names."""
+    argv = to_argv(settings, NAME_BASELINE)
     if "-f" in argv:  # the format is already the extension
         i = argv.index("-f")
         del argv[i:i + 2]

@@ -259,13 +259,13 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--max-reduction", type=float, default=12.0, metavar="dB",
                     help="deepfilter: cap how far any sound is pushed down (e.g. 12). Leaves a little natural "
                          "room tone instead of dead silence, which avoids watery/warbly artefacts (default 12; 0 = no cap)")
-    ap.add_argument("--studio", action="store_const", const="sidon", default="sidon",
+    ap.add_argument("--studio", action="store_const", const="sidon", default=None,
                     help="experimental: finish by re-synthesising the voice with Sidon, so it sounds like a close, high-quality "
                          "podcast mic. Runs after everything else but the finishing steps; replaces the "
                          "rebuild. It can wobble or sound synthetic. Use -b none to give it the voice without AI "
-                         "noise removal (default on)")
+                         "noise removal (default off)")
     ap.add_argument("--no-studio", dest="studio", action="store_const", const=None,
-                    help="skip the Studio mic re-synthesis: keep the recording's own (cleaned) voice")
+                    help="no Studio mic re-synthesis: keep the recording's own (cleaned) voice (the default)")
     ap.add_argument("--follow-pitch", type=float, default=0.0, metavar="0-1",
                     help="--studio: move Sidon's pitch back onto the recording's own, so glides don't snap into steps "
                          "(the auto-tune sound); below 1 goes part of the way, e.g. 1 (default 0 = off)")
