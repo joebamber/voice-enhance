@@ -18,10 +18,10 @@
     "semantic_hash": "4e3d93627f0c8d5e69feea98ba4da28e"
   },
   "src/voice_enhance/accel.py": {
-    "mtime": 1796926295.5382853,
-    "seen": 1797249394.1026292,
-    "ast_hash": "4aeece83d7ae25198a027435df482082",
-    "semantic_hash": "4aeece83d7ae25198a027435df482082"
+    "mtime": 1797249488.0323095,
+    "seen": 1797249523.038698,
+    "ast_hash": "f28c389e17ef82bb9f7a5540820fe802",
+    "semantic_hash": ""
   },
   "src/voice_enhance/aidereverb.py": {
     "mtime": 1796926295.5384078,
@@ -36,16 +36,16 @@
     "semantic_hash": "4086928cb7bfe52e66b4ec2bbe5be141"
   },
   "src/voice_enhance/backends.py": {
-    "mtime": 1796926295.5387917,
-    "seen": 1797249394.102632,
-    "ast_hash": "77e2bbba6550b883ec205c623e0371a9",
-    "semantic_hash": "77e2bbba6550b883ec205c623e0371a9"
+    "mtime": 1797249515.087598,
+    "seen": 1797249523.038701,
+    "ast_hash": "387c9a20ebbef98c91bec823bd054b7a",
+    "semantic_hash": ""
   },
   "src/voice_enhance/cli.py": {
-    "mtime": 1796942202.863358,
-    "seen": 1797249394.102634,
-    "ast_hash": "4092fc5855691636ff43e149dca47ba9",
-    "semantic_hash": "4092fc5855691636ff43e149dca47ba9"
+    "mtime": 1797249488.032606,
+    "seen": 1797249523.038701,
+    "ast_hash": "def5603f6a2b9f2c06be39b2db850913",
+    "semantic_hash": ""
   },
   "src/voice_enhance/declip.py": {
     "mtime": 1796926295.5391943,
@@ -84,10 +84,10 @@
     "semantic_hash": "f1e1d8b9a53389c2adcd41ab10709c61"
   },
   "src/voice_enhance/gui.py": {
-    "mtime": 1796942202.8640122,
-    "seen": 1797249394.1026392,
-    "ast_hash": "2ceac19557f0070c55ee38cab908d8a6",
-    "semantic_hash": "2ceac19557f0070c55ee38cab908d8a6"
+    "mtime": 1797249505.781297,
+    "seen": 1797249523.038707,
+    "ast_hash": "deb13b849b9e886004780fe838bd6f7e",
+    "semantic_hash": ""
   },
   "src/voice_enhance/progress.py": {
     "mtime": 1796926295.5404127,
@@ -228,10 +228,10 @@
     "semantic_hash": "762382de1e9de374285a3e5d94f12239"
   },
   "README.md": {
-    "mtime": 1796942202.863716,
-    "seen": 1797249394.102653,
-    "ast_hash": "54590da5e6af845025c0e06c0425014b",
-    "semantic_hash": "54590da5e6af845025c0e06c0425014b"
+    "mtime": 1797249515.0871885,
+    "seen": 1797249523.0387268,
+    "ast_hash": "6c34af498de0075b4ba49be0fc10c83b",
+    "semantic_hash": ""
   },
   "overrides.txt": {
     "mtime": 1796926295.5376728,
@@ -240,9 +240,21 @@
     "semantic_hash": "76bd0a0d80516807237b0767e919a13a"
   },
   "src/voice_enhance/gui.html": {
-    "mtime": 1796942216.332006,
-    "seen": 1797249394.102654,
-    "ast_hash": "b6845520867aad72af76ee8cf14b0f77",
-    "semantic_hash": "b6845520867aad72af76ee8cf14b0f77"
+    "mtime": 1797249505.7817214,
+    "seen": 1797249523.038728,
+    "ast_hash": "63111fe7b0c94135829c8051ec590dca",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1797249432.3826833,
+    "seen": 1797249523.038687,
+    "ast_hash": "c351c5f96f21e340428b3590f5cb9d0c",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797249432.3823514,
+    "seen": 1797249523.0387251,
+    "ast_hash": "82efb97a359f5c7290bf2513d14686be",
+    "semantic_hash": ""
   }
 }

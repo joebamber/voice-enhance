@@ -228,7 +228,7 @@ def _cv(task: str, model: str):
             if len(parts) != 2:
                 raise RuntimeError(f"Unexpected ClearVoice SR model layout ({len(parts)} parts)")
             m.model = [parts[0], _OutputToCPU(parts[1])]
-    # Escape hatch if Apple's GPU path misbehaves: VOICE_ENHANCE_DEVICE=cpu
+    # Escape hatch if the GPU path misbehaves: VOICE_ENHANCE_DEVICE=cpu
     if os.environ.get("VOICE_ENHANCE_DEVICE", "").lower() == "cpu":
         _force_cpu(cv)
     return cv

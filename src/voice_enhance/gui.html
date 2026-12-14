@@ -701,6 +701,11 @@ $('#save').addEventListener('click', async () => {
   if (r.path) toast(`Saved ${r.path}`, r.path);
   else if (r.error) toast(r.error);
 });
+// Mac wording on a Mac, otherwise Ctrl+Enter and the file manager
+if (!/Mac/.test(navigator.platform)) {
+  $('#process').title = 'Process the file with these settings (Ctrl+Enter)';
+  $('#reveal').textContent = 'Show in folder';
+}
 $('#reveal').addEventListener('click', () => savedPath && post('/api/reveal', { path: savedPath }));
 $('#copy').addEventListener('click', async () => {
   await navigator.clipboard.writeText($('#cmd').textContent);

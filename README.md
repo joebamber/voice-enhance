@@ -1,13 +1,16 @@
 # voice-enhance
 
-Local, Adobe-Podcast-style speech cleanup. It runs entirely on your Mac.
+Local, Adobe-Podcast-style speech cleanup. It runs entirely on your own machine: a Mac (Apple Silicon GPU) or Linux (NVIDIA GPU through CUDA, or the CPU).
 
 ## Install
 
-### In homebrew
+### On a Mac (Homebrew)
 ```
 brew install ffmpeg uv
 ```
+
+### On Linux
+Install `ffmpeg` and `uv` from your package manager (e.g. `sudo pacman -S ffmpeg uv`). For the app's Open/Save windows, have `kdialog` (KDE) or `zenity` installed; without either, drop files onto the page and saves go next to the original.
 
 ### In the root folder
 ```
@@ -20,7 +23,7 @@ uv tool install --python 3.11 . --force --reinstall-package voice-enhance --over
 voice-enhance --gui
 ```
 
-Opens the app in your browser. It runs on your Mac like the command line. Drop a recording onto the page (or click **Open…**) to load it, choose your settings, then press **Process** (⌘↩).
+Opens the app in your browser. It runs on your machine like the command line. Drop a recording onto the page (or click **Open…**) to load it, choose your settings, then press **Process** (⌘↩ on a Mac, Ctrl+Enter on Linux).
 
 - **A/B:** press **B** (or click **Original** / **Enhanced**) to switch between the original and the cleaned-up version at the same spot while it plays. **Space** plays and pauses, the arrow keys jump 5 s, and clicking the waveform seeks.
 - **The waveform** is drawn in dB, so you can see the noise between words and what the gate removes.
@@ -65,7 +68,7 @@ Opens the app in your browser. It runs on your Mac like the command line. Drop a
 | `--blend 0.1` | Blends 10% of the original signal (noise included) back in. | 0 (off) |
 | `--no-polish` | Cleanup and loudness only: no EQ, de-essing or compression. | Polish on |
 | `--list-backends` | Lists the noise-removal options (`deepfilter`, `none`). | |
-| `VOICE_ENHANCE_DEVICE=cpu voice-enhance ...` | Runs the ClearerVoice models on the CPU instead of the Apple Silicon GPU. | Apple Silicon GPU |
+| `VOICE_ENHANCE_DEVICE=cpu voice-enhance ...` | Runs the ClearerVoice models on the CPU instead of the GPU. | GPU |
 | `./scripts/try-rebuild.sh` | Installs, then runs `--compare` on the clips in `out/` (not in the repo). | |
 
 ## Tuning the background noise

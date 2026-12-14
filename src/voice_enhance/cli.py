@@ -305,7 +305,7 @@ def parser() -> argparse.ArgumentParser:
                     help="run AI dereverb and Studio mic over long silences too, instead of skipping them "
                          "(slower; for comparing)")
     ap.add_argument("--cpu", action="store_true",
-                    help="run the AI models on the CPU only, not the Mac's GPU (slower; for comparing)")
+                    help="run the AI models on the CPU only, not the GPU (slower; for comparing)")
     ap.add_argument("--compare", action="store_true",
                     help="render DeepFilterNet with and without the laughter guard "
                          "into <name>_compare/ for A/B listening")

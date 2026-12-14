@@ -1,202 +1,250 @@
 # Graph Report - voice-enhance  (2026-12-14)
 
 ## Corpus Check
-- Corpus is ~36,457 words - fits in a single context window. You may not need a graph.
+- 41 files · ~37,008 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 641 nodes · 1317 edges · 47 communities (24 shown, 23 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 58 edges (avg confidence: 0.89)
-- Token cost: 80,726 input · 0 output
+- 604 nodes · 1203 edges · 49 communities (41 shown, 8 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.92)
+- Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `1f29c3f2`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- RoFormer Dereverb Model
-- DSP Backends & Rebuild
-- Browser GUI & Feature Docs
-- Sidon Re-synthesis & Finish
-- Guard, Protect & Silence
-- StuPASE Runner & Progress
-- GUI HTTP Handler & Dialogs
-- Audio IO & ffmpeg
-- GUI Session & Settings
-- Vocos Vocoder Backbone
-- CLI Pipeline Stages
-- Flow Matching Utils
-- CLI Main & Rendering
-- WavLM Feature Model
-- DiT Attention Processors
-- Loudness & Polish Stages
-- WavLM Conv Feature Extractor
-- ISTFT Vocoder Head
-- WavLM Multihead Attention
-- WavLM Helpers & Activations
-- WavLM Encoder Layer
-- DiT Embeddings
-- DiT Transformer
-- CFM Sampler
-- WavLM Transformer Encoder
-- Mel Spectrogram
-- DiT FeedForward & Norm
-- Cancellation Exceptions
-- Input & Conv Position Embedding
-- Timestep Embedding
-- macOS Dialogs (JS)
-- GRN Layer
-- Rebuild Try Script
-- Pad Mask Helper
-- Quantization Noise
-- Project Root
-- Declip Concept
-- Level Speech Concept
+- bs_roformer.py
+- backends.py
+- updateLock
+- sidon.py
+- guard.py
+- voice_enhance/stupase.py
+- configure
+- gui.py
+- Session
+- .__init__
+- cli.py
+- cfm.py
+- progress.py
+- WavLM_feat
+- flow/modules.py
+- render
+- ConvFeatureExtractionModel
+- ISTFT
+- MultiheadAttention
+- WavLM.py
+- TransformerSentenceEncoderLayer
+- audio.py
+- voice-enhance
+- CFM
+- SamePad
+- finish.py
+- vocoder.py
+- VocosBackbone
+- Exception
+- aidereverb.py
+- silence.py
+- dialogs.js
+- WavLM
+- try-rebuild.sh
+- make_pad_mask
+- .__init__
+- voice-enhance
+- declip
+- .forward
+- Progress
+- CLAUDE.md
+- Pinned torch/torchaudio/torchvision dependency overrides
 
 ## God Nodes (most connected - your core abstractions)
-1. `main()` - 25 edges
-2. `process()` - 21 edges
-3. `render()` - 18 edges
+1. `main()` - 22 edges
+2. `process()` - 19 edges
+3. `render()` - 16 edges
 4. `rebuild()` - 15 edges
-5. `Session` - 15 edges
+5. `Session` - 14 edges
 6. `MultiheadAttention` - 14 edges
-7. `handler()` - 13 edges
-8. `load()` - 12 edges
-9. `save_wav()` - 12 edges
-10. `stitch()` - 12 edges
+7. `DiT` - 12 edges
+8. `save_wav()` - 11 edges
+9. `measure()` - 11 edges
+10. `load()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `SPECS (setting on/off specs)` --conceptually_related_to--> `LUFS loudness normalisation + true-peak limiter`  [INFERRED]
-  src/voice_enhance/gui.html → README.md
-- `GUI HTTP API (/api/info, /api/apply, /api/status, /api/upload, /api/save, /api/choose, /api/cancel, /api/reveal, /api/start, /audio/*)` --implements--> `voice-enhance --gui browser app`  [INFERRED]
-  src/voice_enhance/gui.html → README.md
-- `syncControls()` --references--> `AI dereverb (anvuew dereverb_room BS-Roformer)`  [EXTRACTED]
-  src/voice_enhance/gui.html → README.md
-- `syncControls()` --references--> `Lift quiet speech (before Sidon)`  [EXTRACTED]
-  src/voice_enhance/gui.html → README.md
-- `syncControls()` --references--> `Follow original pitch (PSOLA via Praat)`  [EXTRACTED]
-  src/voice_enhance/gui.html → README.md
+- `process()` --uses--> `GuardSettings`  [INFERRED]
+  src/voice_enhance/cli.py → src/voice_enhance/guard.py
+- `stages_for()` --uses--> `GuardSettings`  [INFERRED]
+  src/voice_enhance/cli.py → src/voice_enhance/guard.py
+- `Session` --uses--> `GuardSettings`  [INFERRED]
+  src/voice_enhance/gui.py → src/voice_enhance/guard.py
+- `CFM` --uses--> `DiT`  [INFERRED]
+  src/voice_enhance/stupase_model/flow/cfm.py → src/voice_enhance/stupase_model/flow/dit.py
+- `WavLM_feat` --uses--> `WavLM`  [INFERRED]
+  src/voice_enhance/stupase_model/wavlm/feature_extractor.py → src/voice_enhance/stupase_model/wavlm/WavLM.py
 
 ## Import Cycles
-- 2-file cycle: `src/voice_enhance/cli.py -> src/voice_enhance/gui.py -> src/voice_enhance/cli.py`
+- None detected.
 
 ## Hyperedges (group relationships)
-- **Studio mic re-synthesis options and their helpers** — readme_sidon, readme_stupase, readme_sidon_stupase, readme_stupase_crossover, readme_lift_quiet, readme_follow_pitch [EXTRACTED 1.00]
-- **Controls that tune DeepFilterNet noise removal** — readme_deepfilternet, readme_max_reduction, readme_protect, readme_laughter_guard, readme_blend, readme_background_gate, readme_dehiss [EXTRACTED 1.00]
 - **GUI process -> poll -> load render flow** — src_voice_enhance_gui_processfile, src_voice_enhance_gui_poll, src_voice_enhance_gui_loadenhanced, src_voice_enhance_gui_updatelock, src_voice_enhance_gui_http_api [INFERRED 0.85]
 
-## Communities (47 total, 23 thin omitted)
+## Communities (49 total, 8 thin omitted)
 
-### Community 0 - "RoFormer Dereverb Model"
-Cohesion: 0.05
-Nodes (24): attempt(), device(), where(), _load(), run(), _run(), Attend, default() (+16 more)
-
-### Community 1 - "DSP Backends & Rebuild"
+### Community 0 - "bs_roformer.py"
 Cohesion: 0.07
-Nodes (24): bandwidth_edge(), _cap_generated(), chunked(), _cv(), _cv_run(), deepfilter(), run(), _df() (+16 more)
+Nodes (31): beartype, beartype_typing, collections, einops, einops_layers_torch, Module, packaging, pope_pytorch (+23 more)
 
-### Community 2 - "Browser GUI & Feature Docs"
-Cohesion: 0.06
-Nodes (49): Pinned torch/torchaudio/torchvision dependency overrides, A/B original vs enhanced listening, AI dereverb (anvuew dereverb_room BS-Roformer), Apple Silicon GPU device (VOICE_ENHANCE_DEVICE), Background gate, Blend original, --compare laughter-guard comparison, dB-scaled waveform display (+41 more)
+### Community 1 - "backends.py"
+Cohesion: 0.07
+Nodes (43): numpy, bandwidth_edge(), _cap_generated(), chunked(), _cv(), _cv_run(), deepfilter(), _df() (+35 more)
 
-### Community 3 - "Sidon Re-synthesis & Finish"
-Cohesion: 0.09
-Nodes (20): _bounds(), spans(), stitch(), active(), _eq(), _level_gain(), run(), fraction() (+12 more)
-
-### Community 4 - "Guard, Protect & Silence"
+### Community 2 - "updateLock"
 Cohesion: 0.12
-Nodes (11): declip(), find_clipping(), _frame_db(), guard_mask(), _local_floor(), _runs(), _levels(), protect() (+3 more)
+Nodes (24): bindControls(), change(), computePeaks() (dB peaks), dirty(), draw(), fetchBuffer(), frame(), GUI HTTP API (/api/info, /api/apply, /api/status, /api/upload, /api/save, /api/choose, /api/cancel, /api/reveal, /api/start, /audio/*) (+16 more)
 
-### Community 5 - "StuPASE Runner & Progress"
-Cohesion: 0.11
-Nodes (8): Progress, progress(), _cross(), _cuts(), _load(), StuPASE, run(), _synthesise()
+### Community 3 - "sidon.py"
+Cohesion: 0.23
+Nodes (15): _features_on(), follow_pitch(), _lag(), _lift_gain(), _load(), ndarray, Sidon: speech restoration that re-synthesises the voice as close-mic studio…, Per-sample gain that raises speech quieter than LIFT_BELOW_DB under the loudest… (+7 more)
 
-### Community 6 - "GUI HTTP Handler & Dialogs"
-Cohesion: 0.14
-Nodes (14): available(), configure(), Dialogs, handler(), _allowed(), _body(), do_GET(), do_POST() (+6 more)
+### Community 4 - "guard.py"
+Cohesion: 0.20
+Nodes (16): dataclasses, apply_guard(), _frame_db(), guard_mask(), GuardSettings, _local_floor(), ndarray, Laughter guard. Speech enhancers (Adobe's included) are trained to keep… (+8 more)
 
-### Community 7 - "Audio IO & ffmpeg"
-Cohesion: 0.13
-Nodes (4): _channels(), load(), require_ffmpeg(), _run()
-
-### Community 8 - "GUI Session & Settings"
-Cohesion: 0.15
-Nodes (6): short(), job_key(), sample_of(), Session, settings_label(), to_argv()
-
-### Community 9 - "Vocos Vocoder Backbone"
-Cohesion: 0.13
-Nodes (7): AdaLayerNorm, AttnBlock, ConvNeXtBlock, nonlinearity(), Normalize(), ResnetBlock, VocosBackbone
-
-### Community 10 - "CLI Pipeline Stages"
-Cohesion: 0.18
-Nodes (11): clearvoice_available(), cleanup_key(), finishing(), memo(), parser(), process(), stages_for(), stupase_rebuilds() (+3 more)
-
-### Community 11 - "Flow Matching Utils"
-Cohesion: 0.26
-Nodes (9): default(), exists(), lens_to_mask(), list_str_to_idx(), list_str_to_tensor(), mask_from_frac_lengths(), mask_from_start_end_indices(), maybe_masked_mean() (+1 more)
-
-### Community 12 - "CLI Main & Rendering"
-Cohesion: 0.18
-Nodes (11): save_wav(), available_backends(), gather(), log(), main(), rebuild_wanted(), render(), source_lufs() (+3 more)
-
-### Community 13 - "WavLM Feature Model"
-Cohesion: 0.18
-Nodes (4): WavLM_feat, compute_mask_indices(), WavLM, WavLMConfig
-
-### Community 14 - "DiT Attention Processors"
-Cohesion: 0.16
-Nodes (4): Attention, AttnProcessor, JointAttnProcessor, RMSNorm
-
-### Community 15 - "Loudness & Polish Stages"
-Cohesion: 0.21
-Nodes (7): _input(), level_stage(), loudness_stage(), measure(), polish_filters(), polish_stage(), _render()
-
-### Community 16 - "WavLM Conv Feature Extractor"
-Cohesion: 0.19
-Nodes (5): Fp32GroupNorm, Fp32LayerNorm, TransposeLast, ConvFeatureExtractionModel, block()
-
-### Community 17 - "ISTFT Vocoder Head"
-Cohesion: 0.16
-Nodes (3): ISTFT, ISTFTHead, VocosVocoder
-
-### Community 19 - "WavLM Helpers & Activations"
-Cohesion: 0.27
-Nodes (4): gelu(), gelu_accurate(), get_activation_fn(), GradMultiply
-
-### Community 20 - "WavLM Encoder Layer"
-Cohesion: 0.18
-Nodes (3): GLU_Linear, Swish, TransformerSentenceEncoderLayer
-
-### Community 21 - "DiT Embeddings"
-Cohesion: 0.25
-Nodes (4): TextEmbedding, ConvNeXtV2Block, get_pos_embed_indices(), precompute_freqs_cis()
-
-### Community 22 - "DiT Transformer"
-Cohesion: 0.25
-Nodes (3): DiT, AdaLayerNorm_Final, DiTBlock
-
-### Community 24 - "WavLM Transformer Encoder"
+### Community 5 - "voice_enhance/stupase.py"
 Cohesion: 0.24
-Nodes (3): init_bert_params(), SamePad, TransformerEncoder
+Nodes (13): io, fraction(), _cross(), _cuts(), _load(), StuPASE, ndarray, StuPASE: generative speech enhancement built to keep the speaker's own voice.… (+5 more)
 
-### Community 28 - "Cancellation Exceptions"
+### Community 6 - "configure"
+Cohesion: 0.33
+Nodes (6): available(), configure(), Check the settings and apply the ones the engines read globally., available(), available_follow(), available()
+
+### Community 7 - "gui.py"
+Cohesion: 0.13
+Nodes (15): http_server, json, os, shlex, shutil, handler(), voice-enhance --gui: the same pipeline behind a page in your browser. A small…, serve() (+7 more)
+
+### Community 8 - "Session"
+Cohesion: 0.08
+Nodes (19): Dialogs, job_key(), LinuxDialogs, Path, What a render depends on: the output format only matters when saving. No…, Loads the file so the original can be played; it's processed when the page asks., Queues a render if the settings change the sound; returns its job number.…, Stops the render in progress (at its next progress tick) and drops any queued… (+11 more)
+
+### Community 9 - ".__init__"
+Cohesion: 0.23
+Nodes (6): AdaLayerNorm, AttnBlock, nonlinearity(), Normalize(), Adaptive Layer Normalization module with learnable embeddings per…, ResnetBlock
+
+### Community 10 - "cli.py"
+Cohesion: 0.13
+Nodes (25): argparse, ArgumentParser, available_backends(), clearvoice_available(), cleanup_key(), finishing(), gather(), log() (+17 more)
+
+### Community 11 - "cfm.py"
+Cohesion: 0.22
+Nodes (11): importlib_resources, omegaconf, random, default(), list_str_to_idx(), list_str_to_tensor(), mask_from_frac_lengths(), mask_from_start_end_indices() (+3 more)
+
+### Community 12 - "progress.py"
+Cohesion: 0.19
+Nodes (12): contextlib, attempt(), device(), _empty_cache(), Run the slow models on the GPU when there is one: an NVIDIA card (CUDA) on…, fn(device), on the GPU if possible, else on the CPU., where(), One progress bar per output file, split into weighted stages. Weights are rough… (+4 more)
+
+### Community 13 - "WavLM_feat"
+Cohesion: 0.36
+Nodes (3): wav: (B, L) or (B, 1, L), WavLM_feat, WavLMConfig
+
+### Community 14 - "flow/modules.py"
+Cohesion: 0.06
+Nodes (26): FloatTensor, librosa_filters, DiT, InputEmbedding, text: phonetic representations, (B, Nt, D), TextEmbedding, AdaLayerNorm, AdaLayerNorm_Final (+18 more)
+
+### Community 15 - "render"
+Cohesion: 0.21
+Nodes (18): CompletedProcess, _input(), level_stage(), loudness_stage(), measure(), polish_stage(), Path, Name the format for our own WAVs: near-constant float data (Sidon's output in… (+10 more)
+
+### Community 17 - "ISTFT"
+Cohesion: 0.25
+Nodes (5): ISTFT, Tensor, Custom implementation of ISTFT since torch.istft doesn't allow custom padding…, Compute the Inverse Short Time Fourier Transform (ISTFT) of a complex…, Forward pass of the ISTFTHead module. Args: x (Tensor): Input tensor of shape…
+
+### Community 18 - "MultiheadAttention"
+Cohesion: 0.35
+Nodes (4): MultiheadAttention, Tensor, Multi-headed attention. See "Attention Is All You Need" for more details., Input shape: Time x Batch x Channel Args: key_padding_mask (ByteTensor,…
+
+### Community 19 - "WavLM.py"
+Cohesion: 0.22
+Nodes (10): logging, math, gelu(), gelu_accurate(), get_activation_fn(), GradMultiply, Returns the activation function corresponding to `activation`, torch_nn (+2 more)
+
+### Community 20 - "TransformerSentenceEncoderLayer"
+Cohesion: 0.18
+Nodes (6): GLU_Linear, Construct an MultiHeadedAttention object., Swish, Implements a Transformer Encoder Layer used in BERT/XLM style pre-trained…, LayerNorm is applied either before or after the self-attention/ffn modules…, TransformerSentenceEncoderLayer
+
+### Community 21 - "audio.py"
+Cohesion: 0.15
+Nodes (16): pathlib, re, soundfile, _bounds(), _channels(), load(), polish_filters(), ndarray (+8 more)
+
+### Community 22 - "voice-enhance"
+Cohesion: 0.22
+Nodes (8): Commands, In the root folder, Install, On a Mac (Homebrew), On Linux, The app, Tuning the background noise, voice-enhance
+
+### Community 23 - "CFM"
+Cohesion: 0.21
+Nodes (5): CFM, no_grad, MelSpec, exists(), lens_to_mask()
+
+### Community 24 - "SamePad"
+Cohesion: 0.28
+Nodes (4): init_bert_params(), Initialize the weights specific to the BERT Model. This overrides the default…, SamePad, TransformerEncoder
+
+### Community 25 - "finish.py"
+Cohesion: 0.31
+Nodes (8): _eq(), _level_gain(), ndarray, Finishing touches on the finished voice, after Studio mic: even out the level,…, `level_db`: raise quieter speech by up to this much (and lower louder speech by…, Per-frame linear gain riding speech towards its median level. Outside speech…, One second-order-sections filter for the tone settings that are on, or None., run()
+
+### Community 26 - "vocoder.py"
+Cohesion: 0.36
+Nodes (5): ptflops, ISTFTHead, ISTFT Head module for predicting STFT complex coefficients. Args: dim (int):…, VocosVocoder, torch
+
+### Community 27 - "VocosBackbone"
+Cohesion: 0.22
+Nodes (5): ConvNeXtBlock, Tensor, Vocos backbone module built with ConvNeXt blocks. Supports additional…, ConvNeXt Block adapted from https://github.com/facebookresearch/ConvNeXt to 1D…, VocosBackbone
+
+### Community 28 - "Exception"
 Cohesion: 0.40
-Nodes (3): Cancelled, NewFile, on_move()
+Nodes (5): Exception, Cancelled, NewFile, A different file was opened while this one was processing., The page's Cancel button was pressed.
+
+### Community 29 - "aidereverb.py"
+Cohesion: 0.29
+Nodes (7): functools, _load(), ndarray, AI dereverb: anvuew's dereverb_room, a BS-Roformer that removes room reverb…, 48 kHz mono in, the same with the room reverb removed (fully: blend for less)., run(), warnings
+
+### Community 30 - "silence.py"
+Cohesion: 0.39
+Nodes (7): ndarray, Skip long silences in the slow models (AI dereverb, Sidon). They do as much…, Sample ranges to skip: silences of at least MIN_GAP_S, less PAD_S at each end., fn(audio) -> same-length audio, run only on the parts that aren't long silence., regions(), skip(), skipped_fraction()
+
+### Community 32 - "WavLM"
+Cohesion: 0.39
+Nodes (5): compute_mask_indices(), ndarray, Tensor, Computes random mask spans for a given shape Args: shape: the the shape for…, WavLM
+
+### Community 34 - "make_pad_mask"
+Cohesion: 0.67
+Nodes (3): make_pad_mask(), Tensor, Make mask tensor containing indices of padded part. See description of…
+
+### Community 35 - ".__init__"
+Cohesion: 0.20
+Nodes (4): Fp32GroupNorm, Fp32LayerNorm, quant_noise(), Wraps modules and applies quantization noise to the weights for subsequent…
+
+### Community 37 - "declip"
+Cohesion: 0.47
+Nodes (5): declip(), find_clipping(), ndarray, Repair hard clipping before cleanup. Where the recorder ran out of headroom the…, Returns the repaired audio and how many clipped runs were fixed.
 
 ## Knowledge Gaps
-- **9 isolated node(s):** `voice-enhance`, `PATH`, `De-hiss`, `Blend original`, `Declip` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 213 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **12 isolated node(s):** `voice-enhance`, `try-rebuild.sh script`, `PATH`, `graphify`, `On a Mac (Homebrew)` (+7 more)
+  These have ≤1 connection - possible missing edges or undocumented components.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `StuPASE` connect `StuPASE Runner & Progress` to `ISTFT Vocoder Head`, `StuPASE Model Imports`, `WavLM Feature Model`, `CFM Sampler`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
-- **What connects `voice-enhance`, `PATH`, `De-hiss` to the rest of the system?**
-  _9 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `RoFormer Dereverb Model` be split into smaller, more focused modules?**
-  _Cohesion score 0.05179982440737489 - nodes in this community are weakly interconnected._
-- **Why does `MultiheadAttention` connect `WavLM Multihead Attention` to `WavLM Helpers & Activations`, `WavLM Encoder Layer`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
-- **Should `DSP Backends & Rebuild` be split into smaller, more focused modules?**
-  _Cohesion score 0.06821480406386067 - nodes in this community are weakly interconnected._
-- **Why does `Session` connect `GUI Session & Settings` to `CLI Pipeline Stages`, `CLI Main & Rendering`, `GUI HTTP Handler & Dialogs`, `Audio IO & ffmpeg`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **Should `Browser GUI & Feature Docs` be split into smaller, more focused modules?**
-  _Cohesion score 0.06352941176470588 - nodes in this community are weakly interconnected._
+- **Why does `MultiheadAttention` connect `MultiheadAttention` to `ConvFeatureExtractionModel`, `.__init__`, `WavLM.py`, `TransformerSentenceEncoderLayer`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `Session` connect `Session` to `guard.py`, `gui.py`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `BSRoformer` connect `bs_roformer.py` to `aidereverb.py`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+- **What connects `voice-enhance`, `try-rebuild.sh script`, `PATH` to the rest of the system?**
+  _12 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `bs_roformer.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.07329462989840348 - nodes in this community are weakly interconnected._
+- **Should `backends.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.07312925170068027 - nodes in this community are weakly interconnected._
+- **Should `updateLock` be split into smaller, more focused modules?**
+  _Cohesion score 0.1225071225071225 - nodes in this community are weakly interconnected._

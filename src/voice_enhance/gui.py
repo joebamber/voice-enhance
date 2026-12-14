@@ -9,9 +9,11 @@ enhanced version in sync and switches between them at the same position.
 from __future__ import annotations
 
 import json
+import os
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -136,7 +138,7 @@ class Session:
         self.ref_lufs = float("nan")
         self.cache: dict = {}
         self.renders: list[Path] = []
-        self.dialogs = Dialogs()
+        self.dialogs = Dialogs() if sys.platform == "darwin" else LinuxDialogs()
         self.status = {"file": None, "file_id": None, "state": "empty", "stage": "", "pct": 0.0, "note": "",
                        "result": "", "error": "", "version": 0, "command": "", "duration": 0.0,
                        "queued": 0, "finished": 0, "cancellable": False}  # job numbers, so the page knows when its change is done
@@ -302,7 +304,8 @@ class Session:
         if ext not in ENCODERS:
             return {"error": f"Unsupported format {fmt}"}
         src, folder = self.files[fid]
-        where = folder or Path.home() / "Desktop"
+        desktop = Path.home() / "Desktop"
+        where = folder or (desktop if desktop.is_dir() else Path.home())
         dst = self.dialogs.choose_save(f"{src.stem}_enhanced [{settings_label(self.rendered_settings)}]{ext}", where)
         if dst is None:
             return {"cancelled": True}
@@ -322,7 +325,7 @@ class Session:
         return {"path": str(dst)}
 
 
-# --- macOS dialogs ------------------------------------------------------------
+# --- Open/Save dialogs-----------------------------------------------------------
 
 class Dialogs:
     """Native Open/Save panels from a helper process started with the GUI.
@@ -369,6 +372,65 @@ class Dialogs:
     def close(self) -> None:
         if self.proc:
             self.proc.kill()
+
+
+class LinuxDialogs:
+    """Open/Save panels on Linux through kdialog (KDE) or zenity (GNOME and others).
+
+    Without either, Open… does nothing (drop a file onto the page instead) and
+    Save writes next to the original under the suggested name.
+    """
+
+    def __init__(self) -> None:
+        kde = "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "").upper()
+        order = ["kdialog", "zenity"] if kde else ["zenity", "kdialog"]
+        self.tool = next((t for t in order if shutil.which(t)), None)
+        self.lock = threading.Lock()
+        if not self.tool:
+            prog.write("No file picker found (install kdialog or zenity): drop files onto the page, "
+                       "and saves go next to the original.")
+
+    def _run(self, cmd: list[str]) -> Path | None:
+        with self.lock:
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+        path = proc.stdout.strip()
+        return Path(path) if proc.returncode == 0 and path else None
+
+    def choose_open(self) -> Path | None:
+        title, start = "Choose a recording to clean up", str(Path.home()) + "/"
+        if self.tool == "kdialog":
+            return self._run(["kdialog", "--title", title, "--getopenfilename", start])
+        if self.tool == "zenity":
+            return self._run(["zenity", "--file-selection", "--title", title, "--filename", start])
+        return None
+
+    def choose_save(self, name: str, folder: Path) -> Path | None:
+        title, start = "Save the enhanced audio", str(folder / name)
+        if self.tool == "kdialog":
+            return self._run(["kdialog", "--title", title, "--getsavefilename", start])
+        if self.tool == "zenity":
+            return self._run(["zenity", "--file-selection", "--save", "--confirm-overwrite",
+                              "--title", title, "--filename", start])
+        return folder / name
+
+    def close(self) -> None:
+        pass
+
+
+def reveal(path: str) -> None:
+    """Show the saved file in the system's file manager."""
+    if sys.platform == "darwin":
+        subprocess.run(["open", "-R", path])
+        return
+    uri = Path(path).resolve().as_uri()
+    if shutil.which("dbus-send"):  # Dolphin, Nautilus and others select the file this way
+        done = subprocess.run(["dbus-send", "--session", "--dest=org.freedesktop.FileManager1",
+                               "--type=method_call", "/org/freedesktop/FileManager1",
+                               "org.freedesktop.FileManager1.ShowItems", f"array:string:{uri}", "string:"],
+                              capture_output=True)
+        if done.returncode == 0:
+            return
+    subprocess.Popen(["xdg-open", str(Path(path).parent)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 # --- HTTP -------------------------------------------------------------------
@@ -472,7 +534,7 @@ def handler(session: Session, port: int, initial: Path | None):
             if path == "/api/save":
                 return self._json(session.save(self._body().get("format", "wav")))
             if path == "/api/reveal":
-                subprocess.run(["open", "-R", self._body()["path"]])
+                reveal(self._body()["path"])
                 return self._json({"ok": True})
             self._json({"error": "not found"}, 404)
 

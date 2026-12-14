@@ -1,4 +1,5 @@
-"""Run the slow models on the Mac's GPU (Metal / MPS) when there is one.
+"""Run the slow models on the GPU when there is one: an NVIDIA card (CUDA) on
+Linux/Windows, or the Mac's GPU (Metal / MPS).
 
 Each model is tried on the GPU first. If that fails (an operation Metal doesn't
 support, out of memory, a TorchScript file with the CPU baked in), the step is
@@ -15,7 +16,19 @@ failed: dict[str, str] = {}  # model -> why it's on the CPU
 
 def device():
     import torch
-    return torch.device("mps" if enabled and torch.backends.mps.is_available() else "cpu")
+    if enabled and torch.cuda.is_available():
+        return torch.device("cuda")
+    if enabled and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def _empty_cache(dev) -> None:
+    import torch
+    if dev.type == "cuda":
+        torch.cuda.empty_cache()
+    elif dev.type == "mps":
+        torch.mps.empty_cache()
 
 
 def attempt(name: str, fn):
@@ -27,7 +40,7 @@ def attempt(name: str, fn):
             return fn(dev)
         except (RuntimeError, NotImplementedError) as e:
             failed[name] = (str(e).strip().splitlines() or [type(e).__name__])[0][:200]
-            torch.mps.empty_cache()
+            _empty_cache(dev)
             from . import progress
             progress.write(f"{name}: GPU failed, using the CPU ({failed[name]})")
     return fn(torch.device("cpu"))
